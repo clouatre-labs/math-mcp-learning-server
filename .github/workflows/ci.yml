@@ -75,13 +75,13 @@ jobs:
     - name: Ruff check
       uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
       with:
-        version: '0.17.6'
+        version: '0.17.7'
         args: 'check'
 
     - name: Ruff format
       uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
       with:
-        version: '0.17.6'
+        version: '0.17.7'
         args: 'format --check'
 
   security:
@@ -221,7 +221,7 @@ jobs:
     name: Lint Commits
     permissions:
       contents: read
-    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@a7a53015dd250563292b4ab4fae4578657e74c26 # main
+    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@3d8f085646c683e7decb7d16edf719fab4bbcb1a # main
     with:
       base-sha: ${{ github.event.pull_request.base.sha }}
       head-sha: ${{ github.event.pull_request.head.sha }}
