@@ -127,6 +127,8 @@ class _ASTValidator(ast.NodeVisitor):
         }
     )
 
+    _MAX_EXPONENT = 1000
+
     def visit_Constant(self, node: ast.Constant) -> None:
         """Reject non-numeric constants; allow only int or float."""
         if isinstance(node.value, bool):
@@ -141,22 +143,53 @@ class _ASTValidator(ast.NodeVisitor):
         if node.id not in MATH_FUNCTIONS_ALL | MATH_CONSTANTS | {"abs"}:
             raise ValueError(f"Expression contains disallowed construct: identifier '{node.id}'")
 
+    def generic_visit(self, node: ast.AST) -> None:
+        """Reject any node type not in the explicit allowlist."""
+        # Bound exponentiation to prevent chained-power DoS (issue #586):
+        # the right operand of '**' must be a small (optionally signed)
+        # integer literal, so a huge exponent cannot be built inside eval()
+        # before the async timeout layer can fire. Checked here (not in a
+        # dedicated visit_BinOp) to avoid adding per-node recursion frames.
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+            self._validate_exponent(node.right)
+        if type(node) not in self._ALLOWED_NODES:
+            raise ValueError("Expression contains disallowed construct")
+        super().generic_visit(node)
+
     def visit_Call(self, node: ast.Call) -> None:
         """Reject calls where the callee is not a whitelisted name."""
         if not isinstance(node.func, ast.Name):
             raise ValueError("Expression contains disallowed construct: non-name function call")
         if node.func.id not in MATH_FUNCTIONS_ALL | {"abs"}:
             raise ValueError(f"Expression contains disallowed construct: function '{node.func.id}'")
+        # pow(a, b) desugars to '**' via _build_safe_expr; apply the same bound
+        # to a literal second argument. Non-literal exponents are left to the
+        # BinOp check when reached as '**' operands.
+        if node.func.id == "pow" and len(node.args) == 2:
+            self._validate_exponent(node.args[1])
         self.generic_visit(node)
+
+    def _validate_exponent(self, node: ast.AST) -> None:
+        """Require an exponent operand to be a small (optionally signed) int literal."""
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            node = node.operand
+        if (
+            not isinstance(node, ast.Constant)
+            or isinstance(node.value, bool)
+            or not isinstance(node.value, int)
+        ):
+            raise ValueError(
+                "Exponent must be an integer literal (e.g. 2**10); "
+                "computed or non-integer exponents are not allowed"
+            )
+        if abs(node.value) > self._MAX_EXPONENT:
+            raise ValueError(
+                f"Exponent magnitude exceeds the limit of {self._MAX_EXPONENT} "
+                "(prevents unbounded exponentiation)"
+            )
 
     def visit_Load(self, node: ast.Load) -> None:
         """Explicitly allow Load context (no-op)."""
-
-    def generic_visit(self, node: ast.AST) -> None:
-        """Reject any node type not in the explicit allowlist."""
-        if type(node) not in self._ALLOWED_NODES:
-            raise ValueError("Expression contains disallowed construct")
-        super().generic_visit(node)
 
 
 def _validate_ast(expression: str) -> None:
