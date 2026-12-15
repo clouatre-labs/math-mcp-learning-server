@@ -112,13 +112,10 @@ class TestFuzzAdversarialShapes:
     """Property 3: adversarial shapes stay within the documented exception set."""
 
     shapes = st.one_of(
-        # Chained exponents.  NOTE (issue #583): safe_eval_expression hangs
-        # indefinitely on chains of three or more operands (e.g. "9**9**9" --
-        # 9**(9**9) builds a ~370M-digit integer during eval, before any
-        # timeout layer can help).  The strategy is bounded to a single '**'
-        # so the suite stays fast; the unbounded hang is reported as a TODO
-        # finding, not silently allowed.
-        st.sampled_from(["9**9", "2**31", "pow(2, 10)"]),
+        # Chained exponents.  Fixed in issue #586: _ASTValidator bounds every
+        # '**' (and literal pow) exponent to a small integer literal, so chains
+        # like "9**9**9" now raise ValueError promptly instead of hanging.
+        st.sampled_from(["9**9", "2**31", "pow(2, 10)", "9**9**9", "2**3**4"]),
         # Deeply nested parentheses
         st.integers(min_value=1, max_value=500).map(lambda n: "(" * n + "1" + ")" * n),
         # Fullwidth digits (invalid characters, must be rejected by the security layer)

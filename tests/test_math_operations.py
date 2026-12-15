@@ -752,8 +752,8 @@ def test_eval_zero_division():
 
 
 def test_eval_overflow():
-    """Very large exponentiation raises ValueError."""
-    with pytest.raises(ValueError, match="too large"):
+    """Very large exponentiation raises ValueError (issue #586: rejected by the exponent bound)."""
+    with pytest.raises(ValueError, match="[Ee]xponent"):
         safe_eval_expression("10**10000")
 
 

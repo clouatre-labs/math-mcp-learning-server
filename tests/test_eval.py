@@ -286,3 +286,38 @@ class TestEdgeCaseAST:
         """Regression: '^' is not a supported operator; only '**' is."""
         with pytest.raises(ValueError, match="invalid characters"):
             safe_eval_expression("2^3")
+
+
+class TestExponentBound:
+    """Verify the exponent bound on '**' and literal pow() (issue #586)."""
+
+    @pytest.mark.parametrize(
+        "expr, expected",
+        [
+            ("2**10", 1024.0),
+            ("pow(2, 10)", 1024.0),
+            ("2**-1", 0.5),
+        ],
+    )
+    def test_bounded_exponents_accepted(self, expr: str, expected: float) -> None:
+        """Small integer (or signed) exponents are accepted."""
+        assert safe_eval_expression(expr) == expected
+
+    def test_max_exponent_overflow_is_valueerror(self) -> None:
+        """At the bound, float conversion overflows into ValueError, not OverflowError."""
+        with pytest.raises(ValueError, match="too large"):
+            safe_eval_expression("10**1000")
+
+    @pytest.mark.parametrize(
+        "expr",
+        [
+            "9**9**9",
+            "2**3**4",
+            "9**1001",
+            "pow(2, 1001)",
+        ],
+    )
+    def test_unbounded_exponents_rejected(self, expr: str) -> None:
+        """Chained or oversized exponents raise ValueError promptly."""
+        with pytest.raises(ValueError, match="[Ee]xponent"):
+            safe_eval_expression(expr)
