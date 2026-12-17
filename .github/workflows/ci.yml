@@ -221,7 +221,7 @@ jobs:
     name: Lint Commits
     permissions:
       contents: read
-    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@8cb51e87e208df6389f77ee4f27198f2cdbf4f2f # main
+    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@e447fbbfe3b4260117b7daaa2a45a7d61f2e52cd # main
     with:
       base-sha: ${{ github.event.pull_request.base.sha }}
       head-sha: ${{ github.event.pull_request.head.sha }}
