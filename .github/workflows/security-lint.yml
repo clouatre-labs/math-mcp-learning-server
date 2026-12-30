@@ -19,7 +19,7 @@ jobs:
     name: Security Result
     permissions:
       contents: read
-    uses: clouatre-labs/.github/.github/workflows/security-lint.yml@3f4e93ae7a1568979872b5992789b1bad582d8aa # main
+    uses: clouatre-labs/.github/.github/workflows/security-lint.yml@1576c056c075e98d5f121ef92940854ba654f850 # main
     with:
       label: ubuntu-26.04-arm
       secret-scan: false
