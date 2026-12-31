@@ -1,3 +1,3 @@
-# All paths are owned by the maintainer.
-# GitHub Copilot reviews do not satisfy this requirement.
-* @clouatre
+# No code owner: there is one maintainer, so an owner entry only requests a review
+# on Renovate PRs.
+# Keep this file: the org sync recreates a missing CODEOWNERS with an owner in it.
