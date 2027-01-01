@@ -211,7 +211,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
         with:
           advanced-security: ${{ github.event.repository.visibility == 'public' }}
           min-severity: medium
@@ -221,7 +221,7 @@ jobs:
     name: Lint Commits
     permissions:
       contents: read
-    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@effd8d965156a6064bf129f87e524256be14d01b # main
+    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@91dfab0948918387535a38ff0fc6cf9e16c2ebe8 # main
     with:
       base-sha: ${{ github.event.pull_request.base.sha }}
       head-sha: ${{ github.event.pull_request.head.sha }}
